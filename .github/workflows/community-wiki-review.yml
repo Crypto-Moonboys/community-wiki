@@ -1,0 +1,54 @@
+name: Process a Community Wiki PR
+
+on:
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: Community Wiki source PR number
+        required: true
+        type: string
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    if: github.repository == 'Crypto-Moonboys/community-wiki' && github.event_name == 'pull_request_target' && github.event.pull_request.base.ref == 'community-wiki'
+    permissions:
+      contents: write
+      id-token: write
+      actions: write
+      pull-requests: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Load trusted Community Wiki controls from main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: scripts
+
+      - name: Validate and merge member edits, then queue publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/community_wiki_events.py review
+
+  validate:
+    if: github.repository == 'Crypto-Moonboys/community-wiki' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Load trusted Community Wiki controls from main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: scripts
+
+      - name: Validate the requested PR without publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WIKI_PR_NUMBER: ${{ inputs.pull_request }}
+        run: python scripts/community_wiki_events.py validate

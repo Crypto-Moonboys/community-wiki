@@ -1,0 +1,14 @@
+{
+  "name": "community-wiki",
+  "version": "1.0.0",
+  "dependencies": {
+    "sharp": "0.35.5"
+  },
+  "private": true,
+  "scripts": {
+    "images:runtime": "node scripts/build-runtime-images.mjs",
+    "images:runtime:check": "node scripts/build-runtime-images.mjs --check",
+    "test:runtime-images": "node --test scripts/build-runtime-images.test.mjs",
+    "test:runtime-image-policy": "node --test scripts/check-runtime-image-policy.test.mjs"
+  }
+}
